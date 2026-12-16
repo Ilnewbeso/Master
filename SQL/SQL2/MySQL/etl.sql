@@ -1,0 +1,25 @@
+create schema etl;
+
+use etl; 
+
+START TRANSACTION;
+
+-- 1. Delete the old HEALTHCARE data
+DELETE FROM dim_category
+WHERE UPPER(SEGMENT) = 'HEALTHCARE';
+
+-- 2. Extract the newest HEALTHCARE data and load
+INSERT INTO dim_category (CATEGORY_ID, CATEGORY, CLASS, FAMILY, SEGMENT)
+SELECT 
+    c.CATEGORY_ID,
+    c.NAME AS CATEGORY,
+    cl.NAME AS CLASS,
+    f.NAME AS FAMILY,
+    s.NAME AS SEGMENT
+FROM category c
+INNER JOIN class cl ON c.CLASS_ID = cl.CLASS_ID
+INNER JOIN family f ON cl.FAMILY_ID = f.FAMILY_ID
+INNER JOIN segment s ON f.SEGMENT_ID = s.SEGMENT_ID
+WHERE UPPER(s.NAME) = 'HEALTHCARE';
+
+COMMIT;
